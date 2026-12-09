@@ -1,0 +1,51 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: grafana-ingress
+  namespace: monitoring
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:332862859506:certificate/bda52c38-1e7f-46d1-9437-be53883fbbde
+    alb.ingress.kubernetes.io/group.name: monitoring-alb
+    alb.ingress.kubernetes.io/healthcheck-path: /api/health
+    # Optional: Uncomment and replace YOUR_PUBLIC_IP/32 (from curl -s ifconfig.me) to lock access
+    # alb.ingress.kubernetes.io/inbound-cidrs: YOUR_PUBLIC_IP/32
+spec:
+  ingressClassName: alb
+  rules:
+    - host: grafana.sakshamlab.online
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: prometheus-grafana
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: prometheus-ingress
+  namespace: monitoring
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:332862859506:certificate/bda52c38-1e7f-46d1-9437-be53883fbbde
+    alb.ingress.kubernetes.io/group.name: monitoring-alb
+    alb.ingress.kubernetes.io/healthcheck-path: /-/healthy
+spec:
+  ingressClassName: alb
+  rules:
+    - host: prometheus.sakshamlab.online
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: prometheus-kube-prometheus-prometheus
+                port:
+                  number: 9090
